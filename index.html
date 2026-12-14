@@ -253,15 +253,15 @@ details.more>summary{background:var(--panel)}
     <div><b>6 campaigns</b><span>GVT-based flutter clearances on 4 military aircraft</span></div>
     <div><b>~1,000 → 3–4</b><span>store load cases screened to the governing ground-test cases</span></div>
     <div><b>3–5%</b><span>analysis against flight test, store installation loads</span></div>
-    <div><b>−30% mass</b><span>regression-based sizing of a 7.8M-element solid part</span></div>
+    <div><b>−30% mass</b><span>AutoThick sizing of a 7.8M-element solid part, test-validated</span></div>
   </div>
   <div class="tbl"><table class="wp">
     <thead><tr><th>Area of work</th><th>Scope and my role</th><th class="r">Result</th></tr></thead>
     <tbody>
-      <tr><td>GVT and flutter clearance</td><td>Test planning, transformation of measured data onto the analysis frame (including multi-panel swept fins), modal extraction, correlation, physical matrix recovery, Karpel CMS store configurations, SOL 145 with my own DMAP, formal report to the airworthiness authority</td><td class="res">6 campaigns, 4 aircraft</td></tr>
+      <tr><td>GVT and flutter clearance</td><td>Test planning, transformation of measured data onto the analysis frame (including multi-panel swept fins), modal extraction, correlation, FRF-based recovery of physical mass and stiffness matrices, Craig-Bampton/CMS with Karpel fictitious masses for store configurations, SOL 145 with my own DMAP, formal report to the airworthiness authority</td><td class="res">6 campaigns, 4 aircraft</td></tr>
       <tr><td>Store carriage loads</td><td>Screened about 1,000 load cases to 10–15 critical, ranked by reserve factor, selected 3–4 for the ground static test. CFD pressures mapped to FE with my Python tool. Sway-brace contact modelled with CGAP so braces carry compression only</td><td class="res">ground test ~7%<i class="br"></i>flight test 3–5%</td></tr>
       <tr><td>CFD-to-FE load mapping</td><td>Python tool mapping surface pressures to nodal loads on the structural model. Applied to complex store carriage cases on a full installation model; the moment difference came from the different discretisation of the CFD and FE meshes</td><td class="res">forces ~0.001%<i class="br"></i>moments ≤ 5.4%</td></tr>
-      <tr><td>Regression-based sizing</td><td>Method I developed to size a tapered solid component that SOL 200 cannot size directly. 7.8 million elements, 18 subcases. Validated by physical test</td><td class="res">40 → 28 kg<i class="br"></i>18 → 8 mm</td></tr>
+      <tr><td>AutoThick sizing</td><td>AutoThick, my working optimisation system around Nastran, sized a tapered solid component that SOL 200 cannot size directly. 7.8 million elements, 18 subcases. Validated by physical test</td><td class="res">40 → 28 kg<i class="br"></i>18 → 8 mm</td></tr>
       <tr><td>Topology optimisation</td><td>SOL 200 and OptiStruct, about 3.2 million CTETRA elements, 14 subcases. Diagnosed and resolved UFM 339, SFM 3008 in EMG, and a material-collapse formulation error</td><td class="res">3.2M elements<i class="br"></i>14 subcases</td></tr>
       <tr><td>Fatigue test method</td><td>Method I developed to reproduce the critical flight load case on test hardware through an equivalent force applied by a dedicated fixture</td><td class="res">86% match to target</td></tr>
       <tr><td>Dynamic environments</td><td>MIL-STD-810H random and shock, sine-on-random for helicopter equipment mounts with rotor-tone isolation, gunfire vibration, Miner's-rule damage</td><td class="res"><a href="#c3">Case 3</a> shows the method</td></tr>
@@ -280,16 +280,17 @@ details.more>summary{background:var(--panel)}
     <ol class="flow" data-flow>
       <li><div class="st"><b>GVT data</b><span>coordinate transformation to the analysis frame</span></div><div class="ck">swept multi-panel fins</div></li>
       <li><div class="st"><b>Correlation</b><span>modal extraction, MAC, frequency pairing</span></div><div class="ck">test-correlated model</div></li>
-      <li><div class="st"><b>Matrix recovery</b><span>physical K and M from the correlated model</span></div><div class="ck">MATLAB, DMIG export</div></li>
-      <li><div class="st"><b>Store configurations</b><span>Karpel component mode synthesis</span></div><div class="ck">no full-model rebuild</div></li>
+      <li><div class="st"><b>Matrix recovery</b><span>physical-coordinate M and K from measured FRFs</span></div><div class="ck">undamped FRFs, CMS transformation, DMIG export</div></li>
+      <li><div class="st"><b>Store configurations</b><span>Craig-Bampton/CMS with Karpel fictitious masses</span></div><div class="ck">no full-model rebuild</div></li>
       <li><div class="st"><b>SOL 145</b><span>CAERO1, SPLINE2, custom solution sequence</span></div><div class="ck">my DMAP, QHH extraction</div></li>
       <li><div class="st"><b>Post-processing</b><span>.f06 parser, V-g and V-f</span></div><div class="ck">MATLAB tool</div></li>
       <li><div class="st"><b>Clearance report</b><span>formal GVT and flutter report</span></div><div class="ck">military airworthiness authority</div></li>
     </ol>
-    <p style="margin-top:1rem">Karpel's component mode synthesis lets a store configuration be assembled from the modes of the correlated clean structure and the store's own properties. A store matrix, with masses, c.g. positions and pylon stiffnesses, can then be cleared configuration by configuration from one correlated model. Case 1 shows the flutter end of this chain on public data.</p>
+    <p style="margin-top:1rem"><b>Recovering physical mass and stiffness from the GVT.</b> I developed a method that combines three published approaches. Following Chen, Ju &amp; Tsuei (J. Vib. Acoust., 1996), measured FRFs are transformed into undamped (normal) FRFs, which separates out damping. Following Potter &amp; Richardson (1974), the undamped modal parameters are related to mass and stiffness. A transformation built from these is used in a Craig-Bampton/CMS reduction with Karpel's fictitious masses (J. Aircraft, 1988; MSSP, 1997), so the physical-coordinate mass and stiffness matrices are recovered without needing as many measured modes as model DOFs. The matrices are valid within the identified frequency band, where truncation error is low; the static constraint modes carry the flexibility of the higher modes. The recovered model fed the flutter and divergence clearances and later research on static and dynamic aeroload response.</p>
+    <p>Karpel's component mode synthesis lets a store configuration be assembled from the modes of the correlated clean structure and the store's own properties. A store matrix, with masses, c.g. positions and pylon stiffnesses, can then be cleared configuration by configuration from one correlated model. Case 1 shows the flutter end of this chain on public data.</p>
   </div></div>
 
-  <div class="mhead"><h3><i>M2</i>Regression-based size optimisation for solid structures</h3><p>Method I developed to link CAE geometry parameters with SOL 200 where conventional sizing does not apply.</p></div>
+  <div class="mhead"><h3><i>M2</i>AutoThick: size optimisation for solid structures</h3><p>My end-to-end optimisation system around Nastran, linking CAE geometry parameters with SOL 200 where conventional sizing does not apply. AutoThick is working and validated: its result was confirmed by physical test.</p></div>
   <div class="sec" style="margin-top:1rem"><div></div><div class="wide">
     <div class="why"><b>Why conventional sizing fails.</b> SOL 200 size optimisation varies property entries through DVPREL, for example a PSHELL thickness or a PBAR dimension. A solid element's thickness is not a property. It is the geometry itself, so PSOLID gives the optimiser nothing to size. Shape optimisation of a 7.8 million element solid model across 18 subcases is not practical. The part was a tapered, complex solid, so it needed another route.</div>
     <ol class="flow" data-flow>
@@ -325,7 +326,7 @@ details.more>summary{background:var(--panel)}
       <tr><td>Mesh and BDF generation</td><td>AI-assisted mesh generation and Nastran BDF creation</td><td>AI-assisted scripting</td></tr>
       <tr><td>CFD-to-FE mapping</td><td>Surface pressures to nodal loads with six-component balance check</td><td>Python</td></tr>
       <tr><td>Flutter post-processing</td><td>.f06 parser producing V-g and V-f plots and flutter points</td><td>MATLAB</td></tr>
-      <tr><td>GVT matrix recovery</td><td>Physical mass and stiffness recovery with DMIG export</td><td>MATLAB</td></tr>
+      <tr><td>GVT matrix recovery</td><td>Physical mass and stiffness recovery from measured FRFs (normal-FRF extraction, CMS transformation) with DMIG export</td><td>MATLAB</td></tr>
       <tr><td>Model quality</td><td>Mesh convergence method for Nastran models</td><td>Nastran workflow</td></tr>
     </tbody></table>
   </div></div>
@@ -341,7 +342,7 @@ details.more>summary{background:var(--panel)}
       <dt>Requirement</dt><dd>V<sub>F</sub> ≥ 1.15 V<sub>D</sub>, MIL-A-8870C</dd>
       <dt>Methods</dt><dd>Modal ID, MAC, bounded parameter updating, DLM p-k flutter</dd>
       <dt>Tools</dt><dd>Python FE, DLR PanelAero DLM (Nastran SOL 145 equivalent)</dd>
-          <dt>Programme link</dt><dd>6 GVT flutter clearances; Karpel CMS store integration (M1)</dd>
+          <dt>Programme link</dt><dd>6 GVT flutter clearances; FRF-based matrix recovery and Karpel CMS store integration (M1)</dd>
     </dl>
   </div>
 
