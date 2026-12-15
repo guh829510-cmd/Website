@@ -200,7 +200,7 @@ details.more>summary{background:var(--panel)}
 
 <header class="top"><div class="wrap">
   <b>Bharath <span class="hdr-role">· Senior FEA Engineer</span></b>
-  <nav aria-label="Sections"><a href="#xp">Experience</a><a href="#methods">Methods</a><a href="#c1">1 Flutter</a><a href="#c2">2 Loads</a><a href="#c3">3 Vibration</a><a href="#c4">4 Distortion</a><a class="mail" href="mailto:bharath31015r@gmail.com">Contact</a></nav>
+  <nav aria-label="Sections"><a href="#xp">Experience</a><a href="#methods">Methods</a><a href="#c1">1 Flutter</a><a href="#c2">2 Loads</a><a href="#c3">3 Vibration</a><a href="#c4">4 Distortion</a><a href="#c5">5 Landing gear</a><a class="mail" href="mailto:bharath31015r@gmail.com">Contact</a></nav>
 </div></header>
 
 <main>
@@ -240,6 +240,7 @@ details.more>summary{background:var(--panel)}
         <tr><td>2</td><td><a href="#c2">CFD-to-FE load mapping and load-fidelity comparison</a></td><td>Loads, static strength</td><td>Balance within 0.28%; hand loads under-predict torsion by 17%</td></tr>
         <tr><td>3</td><td><a href="#c3">Vibration qualification of a helicopter EO/IR turret mount</a></td><td>Vibration, shock, fatigue</td><td>Isolator retuned off the gun rate; safe life 7,184 h to 9,050 h</td></tr>
         <tr><td>4</td><td><a href="#c4">Machining distortion of a 7075-T651 H-beam</a></td><td>Residual stress, manufacturing</td><td>Final form 28 µm; 81 µm in-process bow sets the Op20 fixture</td></tr>
+        <tr><td>5</td><td><a href="#c5">Main landing gear drop-test model</a></td><td>Landing loads, ground dynamics</td><td>Metering pin lowers N from 2.40 to 2.06 at limit sink; spin-up drag in the leg is 1.12 × peak vertical</td></tr>
       </tbody>
     </table>
   </div>
@@ -660,6 +661,98 @@ details.more>summary{background:var(--panel)}
       <tr><td>Part forced flat in Op20</td><td class="r">28.0 µm</td><td class="r">22.7 µm</td><td class="r">1.4 µm</td></tr>
       <tr><td>Web centred on plate mid-plane</td><td class="r">20.8 µm</td><td class="r">13.8 µm</td><td class="r">5.3 µm</td></tr>
       </tbody></table></div>
+  </div></details>
+</div></section>
+
+<!-- ================================================================ CASE 5 -->
+<section class="band blue" id="c5"><div class="case wrap">
+  <div class="tblock">
+    <div class="ttl"><span>Case 5</span><h2>Main landing gear drop-test model: oleo sizing, spin-up and spring-back</h2><p class="tsum">Outcome: N = 2.06 at the 3.05 m/s limit sink with a metering pin, against 2.40 with a plain orifice; the leg drag load in spin-up is 1.48 times the ground friction that causes it.</p></div>
+    <dl>
+      <dt>Discipline</dt><dd>Landing loads, ground dynamics</dd>
+      <dt>Gear</dt><dd>Generic jet-trainer main gear, 2,500 kg per gear, 260 mm stroke. Sized for this study, not taken from any aircraft</dd>
+      <dt>Requirement</dt><dd>3.05 m/s limit sink (CS-25.473), 3.66 m/s reserve energy (14 CFR 25.723), L = W</dd>
+      <dt>Methods</dt><dd>Two-mass oleo-pneumatic model (NACA TR 1154), wheel spin-up and leg fore-aft dynamics, metering-pin optimisation</dd>
+      <dt>Tools</dt><dd>Python, SciPy (LSODA), <a href="https://github.com/guh829510-cmd/website/tree/portfolio/code/landing_gear">source and parameter sources</a></dd>
+      <dt>Programme link</dt><dd>Arrested- and deck-landing shock loads on pylons and attachments, strains checked against flight-test sorties</dd>
+    </dl>
+  </div>
+
+  <div class="sec"><h3><i>5.1</i>Objective</h3><div class="body">
+    <p>My programme work on landing has been on what the gear transmits into the airframe and stores. This independent study covers the gear itself: size an oleo-pneumatic strut for a trainer-class main gear, predict the drop-test load factor, stroke and efficiency, and quantify the spin-up and spring-back drag loads that the vertical analysis alone does not give.</p>
+  </div></div>
+
+  <div class="sec"><h3><i>5.2</i>Approach</h3><div class="wide">
+    <ol class="flow" data-flow>
+      <li><div class="st"><b>Requirements</b><span>3.05 m/s limit, 3.66 m/s reserve, lift = weight</span></div><div class="ck">CS-25.473, 14 CFR 25.723</div></li>
+      <li><div class="st"><b>Air spring</b><span>65 mm piston, 2.6 MPa extended, n = 1.12</span></div><div class="ck">static closure 200 mm at 6.6 MPa</div></li>
+      <li><div class="st"><b>Two-mass model</b><span>orifice, recoil valve, seal and bearing friction, tyre</span></div><div class="ck">energy closed to 10⁻⁹</div></li>
+      <li><div class="st"><b>Spin-up</b><span>wheel inertia, slip curve to μ = 0.8, 18 Hz leg</span></div><div class="ck">14 CFR 23 App. D basis</div></li>
+      <li><div class="st"><b>Metering pin</b><span>5-station profile, minimum limit load</span></div><div class="ck">reserve held at 95% stroke</div></li>
+      <li><div class="st"><b>Sweeps</b><span>sink speed, lift, n, C<sub>d</sub>, masses, friction</span></div><div class="ck no">bearing friction moves N by 14%</div></li>
+    </ol>
+    <div class="lane"><span>process</span><span><b>checks</b> below each step</span></div>
+  </div></div>
+
+  <div class="sec"><h3><i>5.3</i>Results</h3><div class="wide">
+    <div class="key">
+      <div><b>N = 2.06</b><span>limit sink, metering pin; 2.40 with a plain orifice</span></div>
+      <div><b>η<sub>strut</sub> 0.87</b><span>gear 0.81, tyre 0.52; plain orifice 0.81</span></div>
+      <div class="bad"><b>56.6 kN aft</b><span>spin-up drag in the leg, 1.12 × peak vertical load</span></div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>Case</th><th class="r">Sink (m/s)</th><th class="r">Peak F<sub>v</sub> (kN)</th><th class="r">N</th><th class="r">Stroke used</th><th class="r">η strut</th><th class="r">η gear</th><th class="r">Spin-up drag (kN)</th><th class="r">Spring-back (kN)</th></tr></thead><tbody>
+      <tr><td>Plain orifice, limit</td><td class="r">3.05</td><td class="r">58.7</td><td class="r">2.40</td><td class="r">86%</td><td class="r">0.81</td><td class="r">0.75</td><td class="r">55.0</td><td class="r">−45.4</td></tr>
+      <tr><td>Plain orifice, reserve</td><td class="r">3.66</td><td class="r">74.5</td><td class="r">3.04</td><td class="r">96%</td><td class="r">0.82</td><td class="r">0.74</td><td class="r">63.9</td><td class="r">−53.0</td></tr>
+      <tr><td><b>Metering pin, limit</b></td><td class="r">3.05</td><td class="r">50.6</td><td class="r">2.06</td><td class="r">89%</td><td class="r">0.87</td><td class="r">0.81</td><td class="r">56.6</td><td class="r">−48.0</td></tr>
+      <tr><td><b>Metering pin, reserve</b></td><td class="r">3.66</td><td class="r">71.6</td><td class="r">2.92</td><td class="r">95%</td><td class="r">0.81</td><td class="r">0.74</td><td class="r">65.1</td><td class="r">−55.4</td></tr>
+      </tbody></table>
+      <p class="note">N = peak vertical ground load / weight reacted by the gear (2,500 kg). Efficiency is absorbed work over peak force × travel on the compression stroke. Drag loads are in the leg, positive aft. Neither design bottoms the strut or the tyre at reserve energy.</p></div>
+    <figure><img src="fig/lg-loadstroke-light.webp" width="1762" height="795" alt="Strut force against stroke for a plain orifice and a metering pin, with static and dynamic air curves" loading="lazy" decoding="async"><figcaption><b>Fig 5.1</b> Limit drop, 3.05 m/s. The plain orifice peaks early at 58 kN because the orifice force follows closure rate squared. The pin (orifice Ø 6.2, 10.7, 7.9, 6.1 and 2.2 mm at 0, 65, 130, 195 and 260 mm) opens while the closure rate is high and closes as the air spring takes over, so the force stays between about 40 and 50 kN over most of the stroke. Small steps in both curves come from bearing friction following the leg's fore-aft vibration.</figcaption></figure>
+    <figure><img src="fig/lg-time-light.webp" width="1808" height="779" alt="Time histories of ground load, strut force, drag load, stroke and tyre deflection" loading="lazy" decoding="async"><figcaption><b>Fig 5.2</b> Metering pin, limit drop. The first vertical peak at 40 ms is the tyre and unsprung mass; the plateau to 200 ms is the strut. Maximum stroke 231 mm at 200 ms, tyre deflection 70 mm.</figcaption></figure>
+    <figure><img src="fig/lg-spinup-light.webp" width="1902" height="748" alt="Spin-up drag, ground friction, vertical load and wheel speed during the first 150 ms" loading="lazy" decoding="async"><figcaption><b>Fig 5.3</b> Spin-up and spring-back. Ground friction reaches μ = 0.8 and peaks at 38 kN. The wheel reaches ground speed at 45 ms, close to the leg's 55 ms fore-aft period, so the friction load is applied and released almost as a pulse. The leg peaks at 56.6 kN aft (dynamic magnification 1.48), then springs forward to 48 kN. A drag load of 0.8 × peak vertical (40.5 kN) would be 28% low.</figcaption></figure>
+    <figure><img src="fig/lg-sweep-light.webp" width="1771" height="779" alt="Gear load factor and stroke used against sink speed for both designs" loading="lazy" decoding="async"><figcaption><b>Fig 5.4</b> Sink-speed sweep. The pin lowers N at every speed up to reserve, at the cost of using more stroke at low speed. Above 3.7 m/s it closes to Ø 2.2 mm near full stroke and the load rises steeply (N = 4.7 at 4.0 m/s), while the plain orifice reaches full stroke at 4.0 m/s. The pin is tuned to the design cases, not beyond them.</figcaption></figure>
+  </div></div>
+
+  <div class="sec"><h3><i>5.4</i>Recommendation</h3><div class="body">
+    <div class="rec"><h4>Design status: metering pin, conditional on drag-load check</h4><div>
+      <p>Use the metering pin. It cuts the limit vertical load by 14% for the same reserve-energy stroke margin. Size the leg for drag from the dynamic spin-up response (56.6 kN aft, 48 kN forward at limit), not from 0.8 × vertical.</p>
+      <p>Three items need test data before the loads are released: bearing friction (N moves from 2.11 to 2.35 over μ<sub>b</sub> 0.05–0.20), the leg's fore-aft frequency (25 Hz drops the aft load to 48.7 kN), and the orifice discharge coefficient (C<sub>d</sub> = 0.75 raises N to 2.32), measured on the pin in a drop test.</p>
+    </div></div>
+  </div></div>
+
+  <div class="sec"><h3><i>5.5</i>Assumptions</h3><div class="body">
+    <ul class="assume">
+      <li><b>Gear:</b> 5,000 kg design landing mass, two-point landing, 70 kg unsprung, 1.1 kg m² wheel, 30 kN rated tyre at 45 mm deflection. Design values for this study, not data for any aircraft.</li>
+      <li><b>Strut:</b> single-chamber oleo, hydraulic area equal to piston area, recoil orifice at 35% of compression area, MIL-PRF-5606 at 850 kg/m³. C<sub>d</sub> = 0.9 and n = 1.12 as used in NACA TR 1154 for its drop-test comparison.</li>
+      <li><b>Drag:</b> wheel not pre-rotated, touchdown at 62 m/s (about 1.2 V<sub>S0</sub>), friction saturating at μ = 0.8 (14 CFR 23 App. D). Leg fore-aft mode as one 18 Hz oscillator with 4% damping; bearing normal load twice the leg drag load.</li>
+      <li><b>Not modelled:</b> airframe flexibility, gear-leg vertical compliance, tyre lateral loads, temperature effect on gas and oil.</li>
+    </ul>
+  </div></div>
+
+  <details class="more"><summary>Verification: energy audit, closed form, convergence, hand checks and sensitivity <small>open</small></summary><div class="more-body">
+    <div><h4>Energy audit</h4><img src="fig/lg-energy-light.webp" width="1790" height="911" alt="Energy partition over time and closure error" loading="lazy" decoding="async"><figcaption><b>Fig 5.5</b> Every work term is integrated as a state. The touchdown energy (11.63 kJ) is accounted for to within 10⁻⁶ % at all times, and the integrated air-spring work matches the closed-form polytropic energy. At maximum stroke (201 ms) 3.6 kJ is stored in the gas, 5.1 kJ has gone through the orifice, 1.4 kJ into strut friction and 1.1 kJ into the tyre. The friction share is high because the bearings carry the leg's fore-aft vibration.</figcaption></div>
+    <div class="tbl"><h4>Closed-form check</h4><table>
+      <thead><tr><th>Check</th><th>Reference</th><th class="r">Model</th><th class="r">Difference</th></tr></thead><tbody>
+      <tr><td>Strut locked, linear undamped tyre, no spin-up</td><td>F = V√(kM) = 3.05 × √(666.7 kN/m × 2,500 kg) = 124.5 kN</td><td class="r">123.8 kN</td><td class="r">−0.55%</td></tr>
+      <tr><td>Air spring work</td><td>closed-form polytropic integral</td><td class="r">matches</td><td class="r">&lt; 0.001 J</td></tr>
+      </tbody></table>
+      <p class="note">The −0.55% is the top-out stop (5×10⁷ N/m) acting in series with the tyre, which alone accounts for −0.66%.</p></div>
+    <div class="tbl"><h4>Integration convergence, metering pin at limit sink</h4><table>
+      <thead><tr><th>rtol, max step</th><th class="r">Peak F<sub>v</sub> (kN)</th><th class="r">Max stroke (mm)</th><th class="r">Leg drag (kN)</th><th class="r">Energy residual (J)</th></tr></thead><tbody>
+      <tr><td>10⁻⁵, 1 ms</td><td class="r">50.587</td><td class="r">231.287</td><td class="r">56.553</td><td class="r">4.9×10⁻³</td></tr>
+      <tr><td>10⁻⁶, 0.5 ms</td><td class="r">50.587</td><td class="r">231.287</td><td class="r">56.554</td><td class="r">1.9×10⁻⁴</td></tr>
+      <tr><td>10⁻⁸, 0.25 ms (used)</td><td class="r">50.587</td><td class="r">231.287</td><td class="r">56.554</td><td class="r">1.2×10⁻⁵</td></tr>
+      <tr><td>10⁻¹⁰, 0.1 ms</td><td class="r">50.587</td><td class="r">231.287</td><td class="r">56.554</td><td class="r">3.6×10⁻⁸</td></tr>
+      </tbody></table></div>
+    <div><h4>Hand checks</h4><div class="calc">
+      <p class="eq">Touchdown energy per gear: ½ m V² = ½ × 2,500 × 3.05² = 11.63 kJ</p>
+      <p class="eq">Energy method: N = ½mV² / [W (η<sub>s</sub>S + η<sub>t</sub>δ<sub>t</sub>)] = 11,628 / [24,517 × (0.872 × 0.231 + 0.522 × 0.070)] = 1.99, against 2.06 in the model <span class="ok">−3.4%</span></p>
+      <p class="eq">Static closure, isothermal: 2.6 × (0.33 / (0.33 − s)) − 0.1 = 21.6 kN / 3.318×10⁻³ m² = 6.50 MPa gauge → s = 200 mm</p>
+      <p class="eq">Spin-up: I ω / r = 1.1 × (62 / 0.257) / 0.257 = 1,030 N s of friction impulse. Friction rises at 1.25 kN/ms, so a linear ramp needs √(2 × 1,030 / 1.25×10⁶) = 41 ms, against 45 ms in the model, where friction falls off as the slip closes</p>
+      <p class="eq">Efficiency band check: commonly quoted design values are 0.80–0.90 for an oleo-pneumatic strut and about 0.47 for a tyre. Model: strut 0.81–0.87, tyre 0.50–0.52 <span class="ok">in band</span></p>
+    </div><p class="note">The energy method treats the gear as one mass and ignores friction work, so a few per cent difference is expected.</p></div>
+    <div><img src="fig/lg-sens-light.webp" width="2124" height="812" alt="Sensitivity of gear load factor and spin-up drag to the uncertain parameters" loading="lazy" decoding="async"><figcaption><b>Fig 5.6</b> One-at-a-time sensitivity around the metering-pin design at limit sink. Lift loss is the largest driver of N (L/W = 0.67 gives N = 2.57 and 95% stroke). Bearing friction is the largest uncertain parameter because it couples the drag load into the vertical response. The fore-aft frequency and wheel inertia set the drag load through their effect on the timing of spin-up against the leg period.</figcaption></div>
   </div></details>
 </div></section>
 </main>
