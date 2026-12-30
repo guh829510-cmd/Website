@@ -200,7 +200,7 @@ details.more>summary{background:var(--panel)}
 
 <header class="top"><div class="wrap">
   <b>Bharath <span class="hdr-role">· Senior FEA Engineer</span></b>
-  <nav aria-label="Sections"><a href="#xp">Experience</a><a href="#methods">Methods</a><a href="#c1">1 Flutter</a><a href="#c2">2 Loads</a><a href="#c3">3 Vibration</a><a href="#c4">4 Distortion</a><a href="#c5">5 Landing gear</a><a class="mail" href="mailto:bharath31015r@gmail.com">Contact</a></nav>
+  <nav aria-label="Sections"><a href="#xp">Experience</a><a href="#methods">Methods</a><a href="#c1">1 Flutter</a><a href="#c2">2 Loads</a><a href="#c3">3 Vibration</a><a href="#c4">4 Distortion</a><a href="#c5">5 Landing gear</a><a href="#c6">6 Spindle</a><a class="mail" href="mailto:bharath31015r@gmail.com">Contact</a></nav>
 </div></header>
 
 <main>
@@ -209,7 +209,7 @@ details.more>summary{background:var(--panel)}
     <h1>Bharath</h1>
     <div class="role">Senior FEA Engineer: Structural Dynamics, Aeroelasticity and Simulation Methods</div>
     <p>Senior FEA engineer on certified military fixed-wing programmes since 2022. I deliver GVT-based flutter clearances, store carriage loads and vibration qualification, and I build the methods behind them: DMAP solution sequences, component mode synthesis, regression-based sizing for solid structures, and automated model and post-processing pipelines.</p>
-    <p>Programme work is confidential. The record below gives anonymised scope and results; the four case studies are rebuilt on public data or generic models.</p>
+    <p>Programme work is confidential. The record below gives anonymised scope and results; the case studies are rebuilt on public data or generic models.</p>
     <dl class="facts">
       <div><dt>Experience</dt><dd>BlueHat Solutions, AS9100 aerospace (Aug 2023 to date). DRDO Aeronautical Development Establishment, Technical Intern (Oct 2022 to Jun 2023).</dd></div>
       <div><dt>Programmes</dt><dd>6 GVT-based flutter clearance campaigns on 4 military aircraft; formal GVT and flutter report submitted to the military airworthiness authority</dd></div>
@@ -241,6 +241,7 @@ details.more>summary{background:var(--panel)}
         <tr><td>3</td><td><a href="#c3">Vibration qualification of a helicopter EO/IR turret mount</a></td><td>Vibration, shock, fatigue</td><td>Isolator retuned off the gun rate; safe life 7,184 h to 9,050 h</td></tr>
         <tr><td>4</td><td><a href="#c4">Machining distortion of a 7075-T651 H-beam</a></td><td>Residual stress, manufacturing</td><td>Final form 28 µm; 81 µm in-process bow sets the Op20 fixture</td></tr>
         <tr><td>5</td><td><a href="#c5">Main landing gear drop-test model</a></td><td>Landing loads, ground dynamics</td><td>Metering pin lowers N from 2.40 to 2.06 at limit sink; spin-up drag in the leg is 1.12 × peak vertical</td></tr>
+        <tr><td>6</td><td><a href="#c6">Speed-dependent spindle dynamics and chatter</a></td><td>Machine-tool dynamics, stability</td><td>Taper-joint and bearing softening, not gyroscopics, explains a 24% frequency drop; best cutting speed moves from 13,500 to 11,250 rpm</td></tr>
       </tbody>
     </table>
   </div>
@@ -753,6 +754,104 @@ details.more>summary{background:var(--panel)}
       <p class="eq">Efficiency band check: commonly quoted design values are 0.80–0.90 for an oleo-pneumatic strut and about 0.47 for a tyre. Model: strut 0.81–0.87, tyre 0.50–0.52 <span class="ok">in band</span></p>
     </div><p class="note">The energy method treats the gear as one mass and ignores friction work, so a few per cent difference is expected.</p></div>
     <div><img src="fig/lg-sens-light.webp" width="2124" height="812" alt="Sensitivity of gear load factor and spin-up drag to the uncertain parameters" loading="lazy" decoding="async"><figcaption><b>Fig 5.6</b> One-at-a-time sensitivity around the metering-pin design at limit sink. Lift loss is the largest driver of N (L/W = 0.67 gives N = 2.57 and 95% stroke). Bearing friction is the largest uncertain parameter because it couples the drag load into the vertical response. The fore-aft frequency and wheel inertia set the drag load through their effect on the timing of spin-up against the leg period.</figcaption></div>
+  </div></details>
+</div></section>
+
+<section class="band " id="c6"><div class="case wrap">
+  <div class="tblock">
+    <div class="ttl"><span>Case 6</span><h2>High-speed spindle: why a standstill tap test picks the wrong cutting speed</h2><p class="tsum">Outcome: the critical spindle mode falls 24% from standstill to 16,000 rpm. Gyroscopic effects do not explain it; loss of taper-joint and bearing stiffness does. Correcting for both cuts the mean error on stable depth from 1.38 to 0.47 mm in cutting tests the model never saw.</p></div>
+    <dl>
+      <dt>Discipline</dt><dd>Machine-tool structural dynamics, rotor dynamics, regenerative stability</dd>
+      <dt>Machine</dt><dd>20,000 rpm, 16 kW milling spindle, HSK-63A interface</dd>
+      <dt>Test data</dt><dd>Published rotating FRFs and 18 slotting tests: Cheng, Schmitz and Duncan, <a href="https://doi.org/10.1080/10910340701539866">Mach. Sci. Technol. 11 (2007) 433–446</a>. Curves digitised for this study</dd>
+      <dt>Methods</dt><dd>Mass and stiffness identification from FRFs, Timoshenko rotor FE with gyroscopic terms, receptance coupling, zero-order stability lobes, semi-discretisation check</dd>
+      <dt>Tools</dt><dd>Python, SciPy, <a href="https://github.com/guh829510-cmd/website/tree/e2b3f6b395e5cb8c1cfdb35937f911b903a2280c/code/spindle_chatter">source, digitised data and fits</a></dd>
+      <dt>Programme link</dt><dd>The same steps as a GVT-based flutter clearance: identify the structure from FRFs, change the configuration by substructuring, then find the stability boundary</dd>
+    </dl>
+  </div>
+
+  <div class="sec"><h3><i>6.1</i>Objective</h3><div class="body">
+    <p>Chatter limits are usually set from a tap test with the spindle stopped. The source paper shows that this spindle changes with speed, and argues that the bearings are probably not the cause, because the two headstock modes at 75 and 138 Hz do not move. This independent study tests that argument, identifies which stiffness is lost, and asks whether the answer predicts cutting tests that were kept out of every fit.</p>
+  </div></div>
+
+  <div class="sec"><h3><i>6.2</i>Approach</h3><div class="wide">
+    <ol class="flow" data-flow>
+      <li><div class="st"><b>Data check</b><span>five measured FRFs, real and imaginary parts digitised separately</span></div><div class="ck">Kramers–Kronig correlation 0.995 or better</div></li>
+      <li><div class="st"><b>Standstill fit</b><span>test bar and tool blank together, 22 unknowns, 48 starts</span></div><div class="ck no">eight different spindles fit; not unique</div></li>
+      <li><div class="st"><b>Competing causes</b><span>gyroscopic, front and rear bearings, taper joint</span></div><div class="ck">fitted to the test bar only</div></li>
+      <li><div class="st"><b>Blind tool swap</b><span>25.4 mm tool blank at 10,000 rpm</span></div><div class="ck">measured 480 Hz</div></li>
+      <li><div class="st"><b>Stability</b><span>19.1 mm, 4-flute end mill, slotting 6061-T6</span></div><div class="ck">solver within 0.4% of Floquet check</div></li>
+      <li><div class="st"><b>Cutting tests</b><span>18 cuts, 8,000 to 15,000 rpm</span></div><div class="ck">never used in a fit</div></li>
+    </ol>
+    <div class="lane"><span>process</span><span><b>checks</b> below each step</span></div>
+  </div></div>
+
+  <div class="sec"><h3><i>6.3</i>Results</h3><div class="wide">
+    <div class="key">
+      <div class="bad"><b>1,074 → 820 Hz</b><span>measured critical mode, 0 to 16,000 rpm; gyroscopic terms alone leave it in place</span></div>
+      <div><b>0.47 mm</b><span>mean miss on stable depth, speed-corrected; 1.38 mm from standstill</span></div>
+      <div><b>11,250 rpm</b><span>best speed, median of the models; the standstill model says 13,500 rpm</span></div>
+    </div>
+    <figure><img src="fig/sp-frf-light.webp" width="1439" height="690" alt="Measured imaginary FRF of the test bar at three speeds with the gyroscopic-only prediction" loading="lazy" decoding="async"><figcaption><b>Fig 6.1</b> Test-bar FRF, digitised from the source paper. The critical mode drops from 1,074 to 903 and 820 Hz while the 1,850 Hz mode stays. With gyroscopic terms only, the model at 16,000 rpm still peaks at its standstill frequency. The model does not reproduce the 1,850 Hz mode.</figcaption></figure>
+    <div class="tbl"><table>
+      <thead><tr><th>Allowed to change with speed</th><th class="r">Test bar<br>(fitted)</th><th class="r">Tool blank<br>(blind)</th><th class="r">Blind peak<br>(Hz)</th><th class="r">Mean miss,<br>cuts (mm)</th><th class="r">Beats<br>standstill</th></tr></thead><tbody>
+      <tr><td>Nothing (standstill model)</td><td class="r">–</td><td class="r">–</td><td class="r">–</td><td class="r">1.38 [0.93–1.65]</td><td class="r">–</td></tr>
+      <tr><td>Gyroscopic effect only</td><td class="r">1.07</td><td class="r">0.85</td><td class="r">532</td><td class="r">1.39 [0.92–1.64]</td><td class="r">2 of 8</td></tr>
+      <tr><td>Both bearings</td><td class="r">0.43</td><td class="r">0.49</td><td class="r">484 [472–500]</td><td class="r">1.24 [0.61–1.66]</td><td class="r">4 of 8</td></tr>
+      <tr><td>Taper joint</td><td class="r">0.46</td><td class="r">0.51</td><td class="r">396 [368–496]</td><td class="r">0.48 [0.33–0.84]</td><td class="r">8 of 8</td></tr>
+      <tr><td>Taper joint and front bearing</td><td class="r">0.36</td><td class="r">0.35</td><td class="r">478 [388–496]</td><td class="r">0.64 [0.22–0.83]</td><td class="r">8 of 8</td></tr>
+      <tr><td><b>Taper joint and both bearings</b></td><td class="r">0.32</td><td class="r">0.30</td><td class="r">448 [420–460]</td><td class="r">0.47 [0.19–0.83]</td><td class="r">8 of 8</td></tr>
+      </tbody></table>
+      <p class="note">Medians over eight standstill models; ranges in brackets. The two FRF columns are RMS error over RMS response at 10,000 rpm; the last column counts models that beat their own standstill version on the cutting tests. A model with no change from standstill scores 0.84 on the blind tool blank; the measured peak is 480 Hz. For the cutting tests the 10,000 rpm parameters were refitted to both FRFs, and the miss is the distance from the predicted limit to the interval between the deepest stable and the shallowest chattering cut, averaged over seven speeds.</p></div>
+    <figure><img src="fig/sp-blind-light.webp" width="1702" height="666" alt="Blind prediction of the tool blank peak frequency for each cause" loading="lazy" decoding="async"><figcaption><b>Fig 6.2</b> Blind tool swap. Each dot is one of the eight models. Gyroscopic terms move the tool mode by 4 Hz out of a measured 56 Hz. Bearings alone come closest on this frequency, but they fail the cutting tests; the taper joint alone passes the cutting tests but over-softens the tool in five of eight models. A combination is the best compromise between the two tests, and even that runs 4 to 13% low on this peak.</figcaption></figure>
+    <figure><img src="fig/sp-lobes-light.webp" width="1692" height="848" alt="Stability limits against cutting tests for the standstill and speed-corrected models" loading="lazy" decoding="async"><figcaption><b>Fig 6.3</b> Stability limit against the 18 cutting tests. The standstill model limits 10,000 rpm to 1.2 mm, where 5 mm was cut without chatter. The corrected model moves the stable pocket to the right speed range but is still conservative at 9,000 and 10,000 rpm. The band is the spread between models that fit the FRFs, not a statistical confidence interval.</figcaption></figure>
+    <figure><img src="fig/sp-joint-light.webp" width="1592" height="453" alt="Identified taper joint stiffness at standstill and at 10,000 rpm" loading="lazy" decoding="async"><figcaption><b>Fig 6.4</b> Taper-joint stiffness in the eight models. At standstill the data only say that the joint is stiff: values differ by a factor of 70 and one reaches the upper bound. At 10,000 rpm they agree within a factor of 3.5, at 0.55 to 1.9 MN·m/rad. For this spindle the joint can only be identified from the rotating test.</figcaption></figure>
+  </div></div>
+
+  <div class="sec"><h3><i>6.4</i>Recommendation</h3><div class="body">
+    <div class="rec"><h4>Do not release a cutting speed from a standstill tap test on this class of spindle</h4><div>
+      <p>Measure one FRF on a plain test bar at working speed, and carry it to each tool by substructuring. For this spindle that moves the recommended speed from about 13,500 to about 11,250 rpm, and seven of the eight models rank 11,250 above 13,750 rpm, against one of eight at standstill. The tests agree on the direction: 4.5 mm was stable at 11,250 rpm and 3.5 mm chattered at 13,750 rpm.</p>
+      <p>Steady headstock modes are not evidence of steady bearings. Halving every bearing stiffness in the model moves the 75 and 138 Hz modes by at most 1.3%, less than the plot can resolve, because those modes are the whole headstock moving on the machine frame.</p>
+      <p>The next test should separate the two causes: repeat the rotating FRF at two drawbar forces and two bearing preloads. Drawbar force acts on the taper, preload on the bearings.</p>
+    </div></div>
+  </div></div>
+
+  <div class="sec"><h3><i>6.5</i>What it means for gear grinding</h3><div class="body">
+    <p>This part is a calculation, not a validated result. The data come from a milling spindle, and continuous generating grinding has a different chip formation and its own stability problem, so the lobes above do not transfer. What does transfer is the kinematics: a vibration at frequency f leaves a waviness of order O = f / f<sub>gear</sub> on the flank, with f<sub>gear</sub> = n<sub>0</sub>z<sub>0</sub> / 60z<sub>1</sub>.</p>
+    <p>For the helical gear and worm published by <a href="https://doi.org/10.1002/eng2.12349">Böttger et al.</a> (26 teeth, 5-start worm at 5,000 rpm) the gear turns at 16.0 Hz. A spindle mode at 1,074 Hz, as measured at standstill, would appear at order 67.0. With the speed effect found here, interpolated to 5,000 rpm, the same mode sits at 988 to 1,031 Hz and appears at order 62 to 64. Neither is a multiple of the 26 teeth, so they would be heard as ghost orders, and a standstill test would send the search to the wrong one.</p>
+    <p>The same FRF gives a force budget. At resonance the measured dynamic stiffness is 9 to 16 N/µm, so holding the vibration at the tool to 0.1 µm allows only 0.9 to 1.6 N of oscillating force at that frequency. Gear noise itself is not predicted: that needs the transmission error of the gear pair and a grinding-force model.</p>
+  </div></div>
+
+  <div class="sec"><h3><i>6.6</i>Assumptions and limits</h3><div class="body">
+    <ul class="assume">
+      <li><b>One spindle, one paper:</b> all FRFs and cuts come from a single published source, read from its figures. Frequency resolution is about 3 Hz.</li>
+      <li><b>Not better than the source:</b> the paper's own coupling, which uses the rotating FRFs directly, misses by 0.10 mm against 0.47 mm here. This model adds the physical cause, not accuracy. A constant 3.5 mm limit, chosen with hindsight, would miss by 0.50 mm, so the useful evidence is the shift in best speed rather than the depth alone.</li>
+      <li><b>Chatter frequency:</b> predicted 860 Hz at 8,000 rpm (828 to 892), measured 782 Hz. The model is still about 10% too stiff there.</li>
+      <li><b>Test-bar geometry:</b> not published. A first model with assumed dimensions failed a blind check on the standstill tool FRF (464 Hz against 536 Hz), so length and diameter became unknowns and that FRF became a fit input.</li>
+      <li><b>Frequency band:</b> the model is valid to 2,300 Hz, where the FRFs end. The first stability run had no such limit, and undamped tool modes at 2.2 to 4.1 kHz, which no data constrain, set the boundary. The limit was added after seeing that result.</li>
+      <li><b>Not modelled:</b> process damping, thermal growth of the bearings, spindle asymmetry. Drawbar force and preload were not published.</li>
+    </ul>
+  </div></div>
+
+  <details class="more"><summary>Verification: data consistency, solver checks and bearing plausibility <small>open</small></summary><div class="more-body">
+    <div class="tbl"><h4>Solver and data checks</h4><table>
+      <thead><tr><th>Check</th><th>Reference</th><th class="r">Result</th></tr></thead><tbody>
+      <tr><td>Digitised real part against imaginary part</td><td>Kramers–Kronig relation, 200–1,700 Hz</td><td class="r">correlation 0.995–0.999, slope 0.96–1.02</td></tr>
+      <tr><td>Apparent mass from the FRF, 0–2,500 Hz</td><td>should not change with speed, stiffness or damping</td><td class="r">0.77, 0.67, 0.70 kg⁻¹ at 0, 10,000, 16,000 rpm</td></tr>
+      <tr><td>Beam element, free–free bending</td><td>Euler–Bernoulli closed form</td><td class="r">within 0.15%</td></tr>
+      <tr><td>Forward and backward whirl</td><td>exact spinning Timoshenko shaft</td><td class="r">within 0.02%</td></tr>
+      <tr><td>Zero-order stability limit</td><td>semi-discretisation, Floquet multipliers, 8,000–12,500 rpm</td><td class="r">within 0.4%</td></tr>
+      <tr><td>Cutting-force coefficient ±15%</td><td>clear results predicted correctly, of 11 (median)</td><td class="r">7 of 11, 7.5 at +15%</td></tr>
+      </tbody></table>
+      <p class="note">The apparent-mass spread of about 13% is the best available measure of amplitude accuracy in the digitised FRFs. Of the 18 cuts, 7 were stable, 4 chattered and 7 were marginal. The standstill model gets 4 of the 11 clear results right; calling every cut stable would get 7, which is why the table above scores depth and not hits.</p></div>
+    <div class="tbl"><h4>Is the bearing softening plausible?</h4><table>
+      <thead><tr><th>Angular-contact bearing, 70 mm bore class, constant preload</th><th class="r">Stiffness at 10,000 rpm</th><th class="r">Stiffness at 16,000 rpm</th></tr></thead><tbody>
+      <tr><td>15°, 500 N, steel balls</td><td class="r">0.42 × standstill</td><td class="r">0.28 ×</td></tr>
+      <tr><td>15°, 500 N, ceramic balls</td><td class="r">0.74 ×</td><td class="r">0.41 ×</td></tr>
+      <tr><td>15°, 1,000 N, ceramic balls</td><td class="r">0.93 ×</td><td class="r">0.71 ×</td></tr>
+      <tr><td>25°, 1,000 N, ceramic balls</td><td class="r">0.69 ×</td><td class="r">0.31 ×</td></tr>
+      </tbody></table>
+      <p class="note">Ball equilibrium with Hertz contacts and centrifugal load, for an assumed bearing because the real one is not published. The spindle fits need the front bearing at 0.36 to 0.85 of its standstill stiffness at 10,000 rpm, which is inside this range. Lower preloads soften more: over the 12 cases run, the factor at 10,000 rpm goes from 0.06 to 0.93.</p></div>
   </div></details>
 </div></section>
 </main>
