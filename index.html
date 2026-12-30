@@ -241,7 +241,7 @@ details.more>summary{background:var(--panel)}
         <tr><td>3</td><td><a href="#c3">Vibration qualification of a helicopter EO/IR turret mount</a></td><td>Vibration, shock, fatigue</td><td>Isolator retuned off the gun rate; safe life 7,184 h to 9,050 h</td></tr>
         <tr><td>4</td><td><a href="#c4">Machining distortion of a 7075-T651 H-beam</a></td><td>Residual stress, manufacturing</td><td>Final form 28 µm; 81 µm in-process bow sets the Op20 fixture</td></tr>
         <tr><td>5</td><td><a href="#c5">Main landing gear drop-test model</a></td><td>Landing loads, ground dynamics</td><td>Metering pin lowers N from 2.40 to 2.06 at limit sink; spin-up drag in the leg is 1.12 × peak vertical</td></tr>
-        <tr><td>6</td><td><a href="#c6">Speed-dependent spindle dynamics and chatter</a></td><td>Machine-tool dynamics, stability</td><td>Loss of taper-joint stiffness with sliding friction, not gyroscopics or the bearing oil film, explains a 24% frequency drop and the higher damping</td></tr>
+        <tr><td>6</td><td><a href="#c6">Speed-dependent spindle dynamics and chatter</a></td><td>Machine-tool dynamics, stability</td><td>The HSK taper joint can cause at most 39 Hz of a 171 Hz frequency drop; loss of front-bearing stiffness explains it, so bearing type and preload are the design lever</td></tr>
       </tbody>
     </table>
   </div>
@@ -759,126 +759,146 @@ details.more>summary{background:var(--panel)}
 
 <section class="band " id="c6"><div class="case wrap">
   <div class="tblock">
-    <div class="ttl"><span>Case 6</span><h2>High-speed spindle: what lowers the critical mode at speed, and what damps it</h2><p class="tsum">Outcome: the critical spindle mode falls 24% from standstill to 16,000 rpm while its damping more than doubles at 10,000 rpm. Gyroscopic terms and the bearing oil film change it by about 1 Hz. A taper joint that keeps half its radial stiffness and slides with friction reproduces the drop and most of the damping.</p></div>
+    <div class="ttl"><span>Case 6</span><h2>Taper joint or front bearing: what softens a high-speed spindle</h2><p class="tsum">Outcome: the critical mode of a milling spindle drops by 171 Hz between standstill and 10,000 rpm. An HSK taper joint can account for at most 39 Hz of that. Loss of front-bearing stiffness under centrifugal ball load accounts for the full drop, so the design lever is bearing type and preload, not drawbar force. Between 10,000 and 16,000 rpm a further 83 Hz is only partly explained.</p></div>
     <dl>
-      <dt>Discipline</dt><dd>Rotor dynamics, experimental modal analysis, joint and bearing damping, regenerative stability</dd>
+      <dt>Discipline</dt><dd>Rotor dynamics, contact mechanics, experimental modal analysis, model discrimination</dd>
       <dt>Machine</dt><dd>20,000 rpm, 16 kW milling spindle, HSK-63A interface</dd>
       <dt>Test data</dt><dd>Published rotating FRFs and 18 slotting tests: Cheng, Schmitz and Duncan, <a href="https://doi.org/10.1080/10910340701539866">Mach. Sci. Technol. 11 (2007) 433–446</a>. Curves digitised for this study</dd>
-      <dt>Methods</dt><dd>Kramers–Kronig check, Hankel–SVD filter, maximum-likelihood modal fit, Timoshenko rotor FE with viscous and rotating friction damping, Hertzian ball-bearing model at speed, stability lobes</dd>
-      <dt>Tools</dt><dd>Python, SciPy, <a href="https://github.com/guh829510-cmd/website/tree/3f4a0bc960adac359736572c2af08b3925dc7385/code/spindle_chatter">source, digitised data and fits</a></dd>
-      <dt>Programme link</dt><dd>The same steps as a GVT-based flutter clearance: identify modes and damping from FRFs, update the structure, then find the stability boundary</dd>
+      <dt>Methods</dt><dd>Fourier-harmonic contact FE of the HSK joint, Hertzian ball-bearing equilibrium at speed, Timoshenko rotor FE, simultaneous fit of five FRFs, blind prediction, stability lobes</dd>
+      <dt>Tools</dt><dd>Python, SciPy, <a href="https://github.com/guh829510-cmd/website/tree/0d54ea037babe517dab896f3a27e20c79e6149f6/code/spindle_chatter">source, digitised data and fits</a></dd>
+      <dt>Status</dt><dd>Independent study on published measurements, not shop-floor work</dd>
     </dl>
   </div>
 
-  <div class="sec"><h3><i>6.1</i>Objective</h3><div class="body">
-    <p>Chatter limits are usually set from a tap test with the spindle stopped. In this spindle both the frequency and the damping of the critical mode change with speed. This independent study asks which part of the machine causes that: gyroscopic coupling, the bearings and their oil film, or the taper joint that holds the tool. Each one calls for a different fix.</p>
+  <div class="sec"><h3><i>6.1</i>Research question</h3><div class="body">
+    <p><b>When a spindle runs up to speed, which interface loses the stiffness: the taper joint that holds the tool, or the front bearings that carry the shaft?</b> A chatter limit taken from a tap test at standstill is wrong at speed in either case, but the remedy differs. A weak joint calls for more drawbar force or a tighter taper. A weak bearing calls for a different contact angle, ball material or preload.</p>
+    <p>Published work does not agree on the joint. <a href="https://doi.org/10.1016/S0007-8506(07)62122-2">Aoyama and Inasaki</a> report that HSK radial stiffness falls with speed as taper contact is lost. <a href="https://journals.sagepub.com/doi/10.1177/1687814020934600">Cui and Zhang</a> find that the nominal stiffness of an HSK-A63 does not change with speed at small bending moments. <a href="https://www.scientific.net/KEM.431-432.142">Zhang and Ai</a> calculate natural frequencies that rise with speed. These studies treat the joint. The question here is whether a joint effect of the size contact mechanics allows can explain FRFs measured on a rotating spindle, with the bearings as the competing explanation.</p>
   </div></div>
 
-  <div class="sec"><h3><i>6.2</i>Approach</h3><div class="wide">
-    <ol class="flow" data-flow>
-      <li><div class="st"><b>Condition the FRFs</b><span>causality check, Hankel–SVD filter with rank set by the noise level</span></div><div class="ck">noise 0.7 to 1.4% of peak</div></li>
-      <li><div class="st"><b>Extract the modes</b><span>maximum-likelihood fit, lowest order that reaches the noise</span></div><div class="ck">synthetic 5.0% damping returned as 5.2 ± 0.2%</div></li>
-      <li><div class="st"><b>Standstill spindle</b><span>rotor FE, film damping, seat and joint friction, 23 unknowns</span></div><div class="ck no">eight spindles fit; bearings not unique</div></li>
-      <li><div class="st"><b>Bearings at speed</b><span>centrifugal load, ball gyroscopic moment, ring growth, heating</span></div><div class="ck">spring and fixed preload</div></li>
-      <li><div class="st"><b>Competing causes</b><span>each allowed to change alone</span></div><div class="ck">checked on a second tool</div></li>
-      <li><div class="st"><b>Cutting tests</b><span>18 slotting cuts, 8,000 to 15,000 rpm</span></div><div class="ck">never used in a fit</div></li>
-    </ol>
-    <div class="lane"><span>process</span><span><b>checks</b> below each step</span></div>
-  </div></div>
-
-  <div class="sec"><h3><i>6.3</i>Frequency and damping from the measured FRFs</h3><div class="wide">
-    <div class="key">
-      <div class="bad"><b>1,074 → 820 Hz</b><span>measured FRF peak, 0 to 16,000 rpm</span></div>
-      <div><b>5 → 13 → 7%</b><span>modal damping at 0, 10,000 and 16,000 rpm, middle of the fitted range</span></div>
-      <div><b>× 0.50</b><span>radial stiffness of the taper joint at 10,000 rpm (0.47 to 0.54 in eight models)</span></div>
-    </div>
-    <figure><img src="fig/sp-frf-light.webp" width="1999" height="713" alt="Raw, filtered and modally fitted test-bar FRF at three spindle speeds" loading="lazy" decoding="async"><figcaption><b>Fig 6.1</b> Test-bar FRF. The filter rank is raised until the residual reaches the noise level, to within 40%. The noise is found by comparing the measured real part with the one reconstructed from the imaginary part. Frequency and damping are given as the range over all plausible model orders and bands, which is wider than the statistical error of one fit.</figcaption></figure>
-    <p class="note">Damping cannot cause the frequency drop by itself. The peak of −Im H of a mode with constant stiffness sits close to its natural frequency, and even the displacement peak, at f√(1 − 2ζ²), would need 46% damping to reach 820 Hz. Stiffness has to fall. The drop also slows down: 171 Hz up to 10,000 rpm, then only 83 Hz more up to 16,000 rpm. A centrifugal effect that grows with speed squared would give more in the second step, not less.</p>
-  </div></div>
-
-  <div class="sec"><h3><i>6.4</i>Which part of the spindle does it</h3><div class="wide">
-    <figure><img src="fig/sp-rank-light.webp" width="2007" height="800" alt="Change of mode frequency and peak height at 10,000 rpm for each physical effect" loading="lazy" decoding="async"><figcaption><b>Fig 6.2</b> Each effect switched on alone at 10,000 rpm: median and range over eight standstill models. Red lines are the measured changes. Only the taper joint moves the frequency far enough in every model, and only its friction lowers the peak enough in most models.</figcaption></figure>
-    <div class="tbl" style="margin-bottom:28px"><table style="min-width:660px">
-      <thead><tr><th>Effect</th><th>How it is modelled</th><th class="r">Mode frequency<br>at 10,000 rpm</th><th>Verdict</th></tr></thead><tbody>
-      <tr><td>Gyroscopic coupling</td><td>rotor FE, forward and backward whirl</td><td class="r">0 Hz</td><td>splits the whirl by about ±9 Hz at 16,000 rpm, which disappears inside the width of the peak</td></tr>
-      <tr><td>Viscous oil film</td><td>330 N·s/m dry to 2,100 N·s/m oiled, <a href="https://evolution.skf.com/us/damping-in-a-rolling-bearing/">measured by SKF</a></td><td class="r">−1 Hz</td><td>lowers the peak by 3%. Measured film damping also falls with speed, so it cannot explain the rise</td></tr>
-      <tr><td>Film stiffness</td><td>elastohydrodynamic film, 0.8 to 1.6 µm</td><td class="r">−5 Hz</td><td>the film is 14 to 28 times stiffer than the ball contact it sits on</td></tr>
-      <tr><td>Bearings, spring preload</td><td>11 bearings, stiffness × 0.28 to 1.02</td><td class="r">−5 Hz<br>[−404 to +46]</td><td>large only for soft 25° bearings in spindles where bearings carry over 10% of the strain energy</td></tr>
-      <tr><td>Bearings, fixed preload</td><td>ring growth and up to 8 K heating, × 1.00 to 1.75</td><td class="r">+8 to +25 Hz</td><td>moves the mode the wrong way</td></tr>
-      <tr><td><b>Taper joint</b></td><td>radial and rotational spring with friction that rotates with the shaft</td><td class="r">−187 Hz<br>[−196 to −151]</td><td>measured: −171 Hz. Peak height −36% against −41% measured</td></tr>
+  <div class="sec"><h3><i>6.2</i>Hypotheses and how each one can fail</h3><div class="wide">
+    <div class="tbl"><table style="min-width:660px">
+      <thead><tr><th>Hypothesis</th><th>Prediction</th><th>Rejected if</th><th>Result</th></tr></thead><tbody>
+      <tr><td><b>H1</b> The taper joint loosens</td><td>centrifugal opening of the taper lowers joint stiffness enough to move the mode by −171 Hz</td><td>the stiffness needed lies outside what contact mechanics allows</td><td><b>Rejected</b></td></tr>
+      <tr><td><b>H2</b> The front bearing softens</td><td>ball centrifugal load lowers the contact stiffness at constant preload</td><td>the identified stiffness loss does not follow bearing theory</td><td><b>Supported to 10,000 rpm</b>, incomplete at 16,000 rpm</td></tr>
+      <tr><td><b>H3</b> Only damping changes</td><td>oil film and friction shift the peak without a stiffness change</td><td>one structure cannot fit all speeds</td><td><b>Rejected</b></td></tr>
       </tbody></table></div>
-    <div class="tbl"><table>
-      <thead><tr><th>Allowed to change with speed</th><th class="r">Test bar<br>error</th><th class="r">Tool blank<br>error</th><th class="r">Miss on cuts (mm)<br>below 1,500 Hz</th><th class="r">Miss on cuts (mm)<br>to 2,300 Hz</th></tr></thead><tbody>
-      <tr><td>Nothing (standstill model)</td><td class="r">–</td><td class="r">–</td><td class="r">0.76 [0.60–1.08]</td><td class="r">0.66 [0.54–1.24]</td></tr>
-      <tr><td>Gyroscopic effect only</td><td class="r">1.09</td><td class="r">0.85</td><td class="r">0.76 [0.58–1.10]</td><td class="r">0.64 [0.51–1.23]</td></tr>
-      <tr><td>All damping terms</td><td class="r">0.93</td><td class="r">0.76</td><td class="r">0.78 [0.45–0.82]</td><td class="r">0.43 [0.29–1.17]</td></tr>
-      <tr><td>Both bearings</td><td class="r">0.71 [0.34–1.08]</td><td class="r">0.29</td><td class="r">0.44 [0.18–1.09]</td><td class="r">0.71 [0.29–1.18]</td></tr>
-      <tr><td><b>Taper joint</b></td><td class="r">0.37 [0.31–0.42]</td><td class="r">0.11</td><td class="r">0.09 [0.06–0.12]</td><td class="r">0.64 [0.48–1.12]</td></tr>
-      <tr><td>Taper joint and both bearings</td><td class="r">0.36 [0.22–0.38]</td><td class="r">0.11</td><td class="r">0.18 [0.00–0.46]</td><td class="r">0.70 [0.15–0.95]</td></tr>
+  </div></div>
+
+  <div class="sec"><h3><i>6.3</i>Theory</h3><div class="body">
+    <p><b>Rotor.</b> With q = x + iy, the shaft, holder, tool, bearings, spindle housing and headstock follow</p>
+    <p style="text-align:center">M q̈ + (C<sub>film</sub> − iΩG) q̇ + [K + i sgn(ω) H<sub>s</sub> + i sgn(ω − Ω) H<sub>r</sub>] q = f</p>
+    <p>C<sub>film</sub> is the viscous oil-film damping in the bearings. H<sub>s</sub> is friction in the stationary parts. H<sub>r</sub> is friction in the taper joint, which rotates with the shaft, so its sign follows ω − Ω.</p>
+    <p><b>Joint.</b> Taper and face are rough surfaces pressed together. The approach of the surfaces is δ = λ ln(1 + p/p₀), so the contact stiffness per unit area is (p₀ + p)/λ and disappears where the contact opens. Pressure comes from interference, drawbar force and the centrifugal growth of both parts at each speed. The model has no measured vibration data in it.</p>
+    <p><b>Bearing.</b> Each ball is in equilibrium between Hertz contacts Q = Kδ<sup>3/2</sup>, the centrifugal load F<sub>c</sub> = ½ m d<sub>m</sub> ω<sub>m</sub>² and the gyroscopic moment. F<sub>c</sub> raises the outer contact load and lowers the outer contact angle, while the inner contact angle rises. Under constant axial preload the inner contact unloads, and since its stiffness grows with Q<sup>1/3</sup>, radial stiffness falls. With the rings locked at fixed distance the opposite happens and stiffness rises.</p>
+  </div></div>
+
+  <div class="sec"><h3><i>6.4</i>What was measured</h3><div class="wide">
+    <figure><img src="fig/sp-frf-light.webp" width="1999" height="713" alt="Raw, filtered and modally fitted test-bar FRF at three spindle speeds" loading="lazy" decoding="async"><figcaption><b>Fig 6.1</b> Test-bar FRF at three speeds. Noise is found by comparing the measured real part with the one the Kramers–Kronig relation gives from the imaginary part. A Hankel–SVD filter is cut at that noise level, and modes come from a maximum-likelihood fit. Ranges cover all plausible model orders and bands.</figcaption></figure>
+    <p class="note">The peak moves from 1,074 to 903 to 820 Hz. Damping cannot do this alone: with constant stiffness even the displacement peak, at f√(1 − 2ζ²), would need 46% damping to reach 820 Hz, and 6.5 to 8.1% is measured.</p>
+  </div></div>
+
+  <div class="sec"><h3><i>6.5</i>Test of H1: can the joint be soft enough?</h3><div class="wide">
+    <figure><img src="fig/sp-contact-light.webp" width="2011" height="698" alt="Contact forces and radial stiffness of the HSK-A63 joint against spindle speed" loading="lazy" decoding="async"><figcaption><b>Fig 6.2</b> Contact FE of the HSK-A63 joint, 12 µm interference and 18 kN drawbar force. The taper does open: its contact force falls from 40 to 6.5 kN at 16,000 rpm and is almost gone at 20,000 rpm. The face carries more load at the same time, so the joint keeps 59% of its radial stiffness at 16,000 rpm and its rotational stiffness hardly changes. The band covers interference 3 to 20 µm, drawbar 3 to 18 kN, a contact layer up to five times softer and a thinner nose.</figcaption></figure>
+    <div class="key">
+      <div><b>≤ 1 Hz</b><span>mode shift from the calculated change in radial joint stiffness between 10,000 and 16,000 rpm</span></div>
+      <div><b>20 to 39 Hz</b><span>shift from the stiffest to the softest joint the contact model allows, seven fitted spindles</span></div>
+      <div class="bad"><b>171 Hz</b><span>shift measured at 10,000 rpm</span></div>
+    </div>
+    <p class="note">To produce the measured shift the joint would need a radial stiffness of 100 to 116 N/µm, 26 to 30 times below the softest value in the contact model. In four of the seven spindles no radial stiffness was found that gives this shift, and in none of them was a rotational stiffness found that does.</p>
+  </div></div>
+
+  <div class="sec"><h3><i>6.6</i>One spindle, five FRFs, competing explanations</h3><div class="wide">
+    <p>A single spindle model is fitted to all five FRFs at once: test bar at 0, 10,000 and 16,000 rpm and tool blank at 0 and 10,000 rpm. Everything is shared between speeds except the terms named by the hypothesis.</p>
+    <div class="tbl"><table style="min-width:660px">
+      <thead><tr><th>Free to change with speed</th><th class="r">Unknowns</th><th class="r">Misfit</th><th class="r">Test bar error<br>0 / 10,000 / 16,000</th><th class="r">Tool blank error<br>0 / 10,000</th></tr></thead><tbody>
+      <tr><td><b>Bearings</b></td><td class="r">37</td><td class="r"><b>164</b></td><td class="r">0.28 / 0.24 / 0.30</td><td class="r">0.12 / 0.07</td></tr>
+      <tr><td>Joint, inside the contact-model range</td><td class="r">37</td><td class="r">596</td><td class="r">0.77 / 0.20 / 0.76</td><td class="r">0.13 / 0.37</td></tr>
+      <tr><td>Damping only</td><td class="r">35</td><td class="r">602</td><td class="r">0.72 / 0.35 / 0.71</td><td class="r">0.31 / 0.17</td></tr>
+      <tr><td>Joint, no physical limit</td><td class="r">37</td><td class="r">207</td><td class="r">0.19 / 0.25 / 0.45</td><td class="r">0.09 / 0.09</td></tr>
       </tbody></table>
-      <p class="note">Error is RMS difference over RMS response, both FRFs fitted together at 10,000 rpm; the standstill fits reach 0.14 to 0.22 and 0.06 to 0.08. Adding the bearings to the joint gains almost nothing. Fitted to the test bar alone, the joint model predicts the tool-blank peak at 498 to 507 Hz; the measurement is 480 Hz and the standstill value 536 Hz.</p></div>
-    <figure><img src="fig/sp-joint-light.webp" width="1315" height="658" alt="Identified joint loss factor against stiffness ratio compared with the sliding friction law" loading="lazy" decoding="async"><figcaption><b>Fig 6.3</b> A joint that sticks and slides loses stiffness and gains damping together: loss factor = (4/π)(1 − stiffness ratio), with no constant to tune. The two values were fitted independently. At 10,000 rpm the friction is 7 to 21% above the law, at 16,000 rpm 17 to 26% below it. Sliding is therefore a consistent explanation, not a proven one.</figcaption></figure>
+      <p class="note">Misfit is the robust least-squares cost of the best run (two runs for the restricted joint and damping rows); error is RMS difference over RMS response. The last row matters: a joint with no limits fits almost as well as the bearings, but only at 120 N/µm. A fit alone would accept it. The contact model is what rules it out.</p></div>
+    <figure><img src="fig/sp-fit-light.webp" width="1976" height="731" alt="Measured test-bar FRF against the bearing and joint hypotheses at three speeds" loading="lazy" decoding="async"><figcaption><b>Fig 6.3</b> Best fit under each hypothesis. A joint kept within physical limits cannot follow the peak, so its fit settles on one frequency near 865 Hz for all three speeds.</figcaption></figure>
   </div></div>
 
-  <div class="sec"><h3><i>6.5</i>What it does to the cutting limits</h3><div class="wide">
-    <figure><img src="fig/sp-lobes-light.webp" width="1675" height="895" alt="Stability limits against 18 cutting tests for the standstill and loosened-joint models" loading="lazy" decoding="async"><figcaption><b>Fig 6.4</b> Stability limit against the cutting tests. Below 1,500 Hz the loosened joint moves the best speed from 11,750–13,000 to about 10,000 rpm, and 5 mm was cut there without chatter. Searched to 2,300 Hz (dashed), the same model fails: it places a second cutter mode near 1,840 Hz that is too flexible and limits every pocket.</figcaption></figure>
-    <p class="note">The 1,500 Hz cut-off was introduced after seeing this miss, so 0.09 mm is a diagnosis and not a blind prediction. The result is the same for any cut-off from 1,100 to 1,500 Hz. The independent evidence is that the model is already 40 to 60% too flexible on the measured tool blank at 1,200 to 1,300 Hz. A joint spread along the taper, in place of one spring at the face, is the next model change.</p>
+  <div class="sec"><h3><i>6.7</i>Test of H2: does the loss follow bearing theory?</h3><div class="wide">
+    <figure><img src="fig/sp-bearing-light.webp" width="1406" height="697" alt="Front bearing stiffness ratio against speed, theory and values identified from the FRFs" loading="lazy" decoding="async"><figcaption><b>Fig 6.4</b> Front-bearing stiffness identified from the FRFs against calculated curves for a 70 mm bore bearing under constant preload. For the two blue curves the preload was chosen to match 10,000 rpm; the value at 16,000 rpm then follows from the theory. The machine's actual bearing is not published.</figcaption></figure>
+    <p><b>Blind prediction.</b> Eight models were fitted to the 0 and 10,000 rpm data only, from starting points that had never seen the 16,000 rpm curve. All eight give a front-bearing ratio of 0.36 to 0.43 at 10,000 rpm. Bearing theory (25° ceramic) then predicts the 16,000 rpm peak.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>Prediction for 16,000 rpm</th><th class="r">Peak (Hz)</th><th class="r">Miss (Hz)</th></tr></thead><tbody>
+      <tr><td>Measured</td><td class="r"><b>820</b></td><td class="r">–</td></tr>
+      <tr><td>H2, front bearing from theory</td><td class="r">873 to 903</td><td class="r">53 to 83</td></tr>
+      <tr><td>H2, bearing left at its 10,000 rpm value</td><td class="r">895 to 916</td><td class="r">75 to 96</td></tr>
+      <tr><td>H1, joint from the contact model</td><td class="r">1,095 to 1,104</td><td class="r">275 to 284</td></tr>
+      </tbody></table>
+      <p class="note">Theory moves the prediction the right way but recovers only 10 to 29 Hz of the last 83 Hz. When the 16,000 rpm curve is included in the fit, the gap is closed by the rear bearing falling to 0.14 to 0.41 of its standstill stiffness. At 10,000 rpm the same bearing has to stiffen by up to 48%, which no single preload explains. The second step is therefore open.</p></div>
   </div></div>
 
-  <div class="sec"><h3><i>6.6</i>Recommendation</h3><div class="body">
-    <div class="rec"><h4>Work on the taper joint first, and measure at speed</h4><div>
-      <p>A stiffer bearing set would leave most of the problem in place: in the three models that fit the standstill data best, no bearing case lowers the mode by more than 19 Hz at any speed. Drawbar force, taper fit and nose stiffness act on the part that changes. A plain-ring estimate puts the centrifugal opening of the taper at about 5 µm on diameter at 10,000 rpm and 12 µm at 16,000 rpm, and published work on HSK interfaces also finds that <a href="https://addi.ehu.es/bitstream/handle/10810/57663/1-s2.0-S0888327022000346-main.pdf">radial stiffness falls with speed as taper contact is lost</a>.</p>
-      <p>One test would separate them: repeat the rotating FRF at two drawbar forces, two bearing preloads and two hammer levels. Drawbar force acts on the taper, preload acts on the bearings, and damping that changes with hammer level would point to sliding.</p>
+  <div class="sec"><h3><i>6.8</i>Conclusions</h3><div class="body">
+    <ol>
+      <li><b>The taper joint is not the cause.</b> Its taper contact does open with speed, but the clamped face holds the joint. The largest shift it can produce is 39 Hz, against 171 Hz measured at 10,000 rpm.</li>
+      <li><b>The front bearings explain the drop up to 10,000 rpm.</b> They fall to 0.33 to 0.47 of their standstill stiffness, and that change alone lowers the mode by 165 to 187 Hz in seven models.</li>
+      <li><b>Above 10,000 rpm the front bearings are not enough.</b> The blind prediction is 53 to 83 Hz too high. The rear bearing is the likely missing part, but these data cannot prove it.</li>
+      <li><b>Oil-film damping sets the peak height, not the frequency.</b> Raising it over the <a href="https://evolution.skf.com/us/damping-in-a-rolling-bearing/">range measured by SKF</a> lowers the 10,000 rpm peak by about 45% and shifts it by 2 to 13 Hz. The fits still ask for about twice the highest measured value, so part of the damping at speed has another source.</li>
+      <li><b>A good FRF fit does not identify a joint.</b> A joint about 25 times too soft fits almost as well as the correct mechanism. Joint stiffness in a spindle model should be bounded by contact mechanics before it is updated from test.</li>
+    </ol>
+    <p class="note">Conclusion 1 replaces an earlier result of this study, which blamed the taper joint because the fit was good. The contact model was built to check that result and disproved it.</p>
+  </div></div>
+
+  <div class="sec"><h3><i>6.9</i>Design consequence and the test that would settle it</h3><div class="wide">
+    <div class="tbl"><table style="min-width:660px">
+      <thead><tr><th>Front bearing in the same spindle</th><th class="r">Standstill<br>(Hz)</th><th class="r">10,000 rpm<br>(Hz)</th><th class="r">16,000 rpm<br>(Hz)</th></tr></thead><tbody>
+      <tr><td>25° ceramic, 418 N constant preload (matches the data)</td><td class="r">1,073</td><td class="r">895</td><td class="r">869</td></tr>
+      <tr><td>25° ceramic, 800 N</td><td class="r">1,148</td><td class="r">1,080</td><td class="r">935</td></tr>
+      <tr><td>25° ceramic, 1,200 N</td><td class="r">1,198</td><td class="r">1,176</td><td class="r">1,082</td></tr>
+      <tr><td><b>15° ceramic, 600 N</b></td><td class="r">1,214</td><td class="r">1,209</td><td class="r"><b>1,176</b></td></tr>
+      </tbody></table>
+      <p class="note">Median of seven models, front bearing changed only. A 15° ceramic bearing at 600 N holds the mode within about 3% up to 16,000 rpm. The 25° bearing still loses 10% at twice that preload. The price is lower axial stiffness. Friction heat and bearing life were not calculated and would decide the final preload.</p></div>
+    <div class="rec"><h4>The deciding experiment</h4><div>
+      <p>Measure the rotating FRF at 16,000 rpm at two drawbar forces and two bearing preloads. The two explanations predict clearly different results:</p>
+      <p><b>Drawbar force 12 to 30 kN:</b> the mode moves by 1 Hz or less. <b>Bearing preload 418 to 836 N:</b> the mode rises by 82 to 145 Hz (six of seven models; in the seventh the tallest peak changes to another mode). If the drawbar moves the mode by tens of hertz, conclusion 1 is wrong.</p>
     </div></div>
   </div></div>
 
-  <div class="sec"><h3><i>6.7</i>What it means for gear grinding</h3><div class="body">
-    <p>This part is a calculation, not a validated result. The data come from a milling spindle, and generating grinding has its own stability problem, so the lobes do not transfer. The kinematics do: a vibration at frequency f leaves a waviness of order O = f / f<sub>gear</sub> on the flank, with f<sub>gear</sub> = n<sub>0</sub>z<sub>0</sub> / 60z<sub>1</sub>.</p>
-    <p>For the gear and worm published by <a href="https://doi.org/10.1002/eng2.12349">Böttger et al.</a> (26 teeth, 5-start worm at 5,000 rpm) the gear turns at 16.0 Hz. A mode at 1,074 Hz, as measured at standstill, would appear at order 67.0. Interpolated to 5,000 rpm the same mode sits at 1,036 to 1,065 Hz, order 64.6 to 66.5. Neither is a multiple of 26, so both would be heard as ghost orders. Gear noise itself is not predicted.</p>
+  <div class="sec"><h3><i>6.10</i>Effect on the cutting limits</h3><div class="wide">
+    <figure><img src="fig/sp-lobes-light.webp" width="1679" height="895" alt="Stability limits against 18 cutting tests with standstill and speed-dependent bearings" loading="lazy" decoding="async"><figcaption><b>Fig 6.5</b> Stability limits against the 18 cutting tests, which were never fitted. For chatter below 1,500 Hz, softening bearings move the best speed from 13,000 to about 10,500 rpm, and the mean miss falls from 1.19 to 0.32 mm. Searched to 2,300 Hz (dashed) it does not improve, 1.15 against 1.24 mm, because the model makes a second cutter mode too flexible.</figcaption></figure>
+    <p class="note">The cuts do not separate the hypotheses. An unrestricted joint improves the limits in the same way, with a miss of 0.10 to 0.15 mm below 1,500 Hz. The 1,500 Hz cut-off was chosen after seeing the result. The source paper's own method, which uses the rotating FRFs directly, misses by 0.10 mm and is the better tool for choosing a cutting speed.</p>
   </div></div>
 
-  <div class="sec"><h3><i>6.8</i>Assumptions and limits</h3><div class="body">
+  <div class="sec"><h3><i>6.11</i>Limits of the evidence</h3><div class="body">
     <ul class="assume">
-      <li><b>One spindle, one paper:</b> all FRFs and cuts come from a single source, read from its figures. There are no time records or coherence, so windowing, averaging and estimator choice could not be revisited.</li>
-      <li><b>Not better than the source:</b> the paper's own coupling, which uses the rotating FRFs directly, misses by 0.10 mm. This model adds the cause, not accuracy. A constant 3.5 mm limit, chosen with hindsight, would miss by 0.50 mm.</li>
-      <li><b>Bearings not fully excluded:</b> in three of the eight models bearings alone fit the test bar almost as well as the joint does (error 0.34 to 0.43). That needs the front bearing at 0.28 to 0.54 of its stiffness while the rear one stiffens by 30 to 60%. The tool blank and the cutting tests both favour the joint.</li>
-      <li><b>Less certain at 16,000 rpm:</b> the test-bar error there is 0.49. The rotational stiffness of the joint drops to 0.3 at 10,000 rpm but not at 16,000 rpm, so it is not identified; the radial value is.</li>
-      <li><b>Fitted film damping:</b> the fits push the bearing dampers to the 8,000 N·s/m upper bound, above the measured film values, so they also absorb damping from ring seats and housing.</li>
-      <li><b>Chatter frequency:</b> predicted 825 Hz at 8,000 rpm, measured 782 Hz.</li>
-      <li><b>Not modelled:</b> cross-coupling inside the bearings, dependence on vibration level, spindle asymmetry, and process damping, which is expected to be small at 480 to 900 m/min cutting speed. Bearing type, drawbar force and preload were not published.</li>
+      <li><b>One spindle, one paper:</b> all FRFs and cuts are read from published figures. There are no time records or coherence.</li>
+      <li><b>Unknown hardware:</b> bearing type, preload, drawbar force and housing were not published. The bearing curves show that the mechanism is possible and of the right size, not which bearing is installed.</li>
+      <li><b>Not a unique spindle:</b> seven fits with different shafts and housings are used, and all quoted ranges cover them. Several values sit on their bounds: radial joint stiffness at its lower limit, and film damping at its upper limit.</li>
+      <li><b>Standstill fit:</b> a second peak near 990 Hz in the standstill curve is not reproduced.</li>
+      <li><b>Small vibration:</b> the joint is linearised about its clamped state. Under heavy cutting loads the taper could open further.</li>
+      <li><b>Not modelled:</b> heating of the bearing rings in the fits, dependence on vibration level, spindle asymmetry and process damping.</li>
     </ul>
   </div></div>
 
-  <details class="more"><summary>Verification: identification, bearing model, solver and headstock modes <small>open</small></summary><div class="more-body">
+  <details class="more"><summary>Verification: identification, contact model, bearing model and solver <small>open</small></summary><div class="more-body">
     <div class="tbl"><h4>Identified critical mode, test bar</h4><table>
       <thead><tr><th>Speed (rpm)</th><th class="r">Noise / peak</th><th class="r">Frequency (Hz)</th><th class="r">Damping ratio</th><th class="r">Half-power estimate</th></tr></thead><tbody>
       <tr><td>0</td><td class="r">0.9%</td><td class="r">1,072–1,078</td><td class="r">4.3–5.9%</td><td class="r">3.9%</td></tr>
       <tr><td>10,000</td><td class="r">1.4%</td><td class="r">875–936</td><td class="r">10.5–14.9%</td><td class="r">11.2%</td></tr>
       <tr><td>16,000</td><td class="r">0.7%</td><td class="r">828–860</td><td class="r">6.5–8.1%</td><td class="r">7.5%</td></tr>
       </tbody></table>
-      <p class="note">Method test: two modes at 990 and 1,075 Hz with 5.0% damping and added noise. The right order was chosen in 39 of 40 trials, giving 1,076 ± 1.6 Hz and 5.2 ± 0.2%. A least-squares complex-frequency stabilisation chart was tried first and rejected, because it produced false lightly damped poles.</p></div>
-    <div class="tbl"><h4>Bearing radial stiffness against standstill, 70 mm bore class</h4><table>
-      <thead><tr><th>Bearing and preload</th><th class="r">Spring preload<br>10,000 / 16,000 rpm</th><th class="r">Fixed preload</th><th class="r">Fixed, inner ring<br>8 K warmer at 16,000</th></tr></thead><tbody>
-      <tr><td>15°, 600 N, steel</td><td class="r">0.80 / 0.58</td><td class="r">1.17 / 1.45</td><td class="r">1.39 / 1.81</td></tr>
-      <tr><td>15°, 600 N, ceramic</td><td class="r">0.99 / 0.91</td><td class="r">1.26 / 1.59</td><td class="r">1.45 / 1.90</td></tr>
-      <tr><td>25°, 600 N, steel</td><td class="r">0.32 / 0.17</td><td class="r">1.04 / 1.34</td><td class="r">1.38 / 1.87</td></tr>
-      <tr><td>25°, 1,200 N, ceramic</td><td class="r">0.95 / 0.73</td><td class="r">1.20 / 1.47</td><td class="r">1.37 / 1.76</td></tr>
+      <p class="note">Method test with two modes at 990 and 1,075 Hz, 5.0% damping and added noise: the right order was chosen in 39 of 40 trials, giving 1,076 ± 1.6 Hz and 5.2 ± 0.2%.</p></div>
+    <div class="tbl"><h4>Joint stiffness from the contact model, 0 / 10,000 / 16,000 rpm</h4><table style="min-width:660px">
+      <thead><tr><th>Case</th><th class="r">Taper force (kN)</th><th class="r">Radial (10³ N/µm)</th><th class="r">Rotational (MN·m/rad)</th></tr></thead><tbody>
+      <tr><td>Nominal</td><td class="r">39.9 / 24.6 / 6.5</td><td class="r">28.8 / 26.0 / 16.9</td><td class="r">11.2 / 12.0 / 12.0</td></tr>
+      <tr><td>Nominal, finer mesh</td><td class="r">40.2 / 25.1 / 6.9</td><td class="r">28.9 / 26.1 / 17.3</td><td class="r">11.2 / 12.1 / 12.2</td></tr>
+      <tr><td>Interference 3 µm</td><td class="r">10.2 / 2.6 / 0.0</td><td class="r">18.6 / 12.5 / 7.8</td><td class="r">10.3 / 9.7 / 6.7</td></tr>
+      <tr><td>Drawbar 3 kN</td><td class="r">34.1 / 19.5 / 2.6</td><td class="r">10.2 / 11.8 / 9.9</td><td class="r">3.4 / 4.6 / 5.5</td></tr>
+      <tr><td>Very rough surfaces</td><td class="r">3.7 / 2.2 / 0.7</td><td class="r">3.4 / 3.4 / 3.5</td><td class="r">1.9 / 2.0 / 2.0</td></tr>
       </tbody></table>
-      <p class="note">Assumed bearing, because the real one is not published. Includes ball centrifugal load and gyroscopic moment, inner-ring growth and heating.</p></div>
-    <div class="tbl"><h4>Solver and sensitivity checks</h4><table>
+      <p class="note">Values are the extra flexibility of the contact only. Bending of holder and shaft is in the beam model. Taper contact without friction gives lower values, down to 3.0 and 1.3, and these are included in the range used for H1.</p></div>
+    <div class="tbl"><h4>Solver checks</h4><table>
       <thead><tr><th>Check</th><th>Reference</th><th class="r">Result</th></tr></thead><tbody>
       <tr><td>Digitised real against imaginary part</td><td>Kramers–Kronig relation</td><td class="r">correlation 0.995–0.999</td></tr>
       <tr><td>Forward and backward whirl</td><td>exact spinning Timoshenko shaft</td><td class="r">within 0.02%</td></tr>
       <tr><td>Zero-order stability limit</td><td>semi-discretisation, Floquet multipliers</td><td class="r">within 0.4%</td></tr>
-      <tr><td>Cutting coefficient −15 / +15%</td><td>miss below 1,500 Hz, taper joint</td><td class="r">0.36 / 0.02 mm</td></tr>
-      <tr><td>Joint friction bound raised from 0.6 to 1.27</td><td>miss below 1,500 Hz, taper joint</td><td class="r">0.19 mm; radial stiffness 0.52 to 0.50</td></tr>
+      <tr><td>Gyroscopic effect at 16,000 rpm</td><td>same model without rotation</td><td class="r">peak shift 0 to 1 Hz</td></tr>
       </tbody></table></div>
-    <div class="tbl"><h4>Can the headstock modes show bearing softening?</h4><table>
-      <thead><tr><th>Mode</th><th class="r">Effective mass<br>(translation)</th><th class="r">Bearing strain<br>energy</th><th class="r">Shift, bearings<br>× 0.5</th><th class="r">Shift, bearings<br>× 0.25</th></tr></thead><tbody>
-      <tr><td>75 Hz, headstock translation</td><td class="r">98–100%</td><td class="r">0.2–1.3%</td><td class="r">up to −0.7%</td><td class="r">up to −2.1%</td></tr>
-      <tr><td>138 Hz, headstock rotation</td><td class="r">0–2%</td><td class="r">0.4–2.4%</td><td class="r">up to −1.3%</td><td class="r">up to −4.3%</td></tr>
-      </tbody></table>
-      <p class="note">The source paper takes the steady 75 and 138 Hz modes as a sign of steady bearings. These modes would hide a loss of half the bearing stiffness, so that argument is weak. The conclusion that the bearings are not the main cause stands on the comparison above instead.</p></div>
   </div></details>
 </div></section>
 </main>
