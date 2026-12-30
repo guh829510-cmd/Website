@@ -12,6 +12,7 @@ python causes.py            # which stiffness changes: fitted to the test bar, b
 python fit_10k.py           # 10,000 rpm, both FRFs
 python predict_cutting.py   # stability limits; cutting tests are never fitted
 python checks.py            # miss distances, headstock-mode sensitivity, FRF moments
+python headstock_modes.py   # effective mass and bearing strain energy of the 75 and 138 Hz modes
 python figures.py           # portfolio figures
 python data.py ; python stab.py ; python brg.py   # Kramers-Kronig, Floquet and bearing checks
 ```
