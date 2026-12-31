@@ -89,6 +89,7 @@ class HSK:
             if abs(dp).max()<1e-6 and not off.any() and not on.any():break
             if abs(dp).max()<1e-2 or off.any():act=(act&~off)|on;p[off]=0
             p[on]=1e-3
+        q=np.where(act,np.maximum(p,0),0);s.u=np.zeros(s.N);s.u[free]=uf-U@(A*q)   # displacement field, for plots
         s.it=it;return np.where(act,np.maximum(p,0),0),A,u
     def flex(s,p,lam=1e-3,p0=1.,tang='stick',tied=False,mu=.15):
         """harmonic-1 compliance [deflection, slope] at the holder end z=-40 for unit force and moment"""

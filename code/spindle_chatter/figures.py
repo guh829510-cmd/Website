@@ -1,6 +1,6 @@
-"""Figures of the study: joint contact, fits per hypothesis, bearing law, stability limits."""
+"""Figures of the study: measured FRFs, joint stiffness, bearing law, stability limits. The model itself is drawn by model_figures.py."""
 from blind_tools import *
-import hsk_fe,joint_range as jointC,rivals
+import hsk_fe,joint_range as jointC
 from cutting_tests import T
 from modal import raw,lsfd
 import matplotlib;matplotlib.use('Agg');import matplotlib.pyplot as plt
@@ -26,13 +26,6 @@ fig,ax=plt.subplots(1,2,figsize=(12,4.3));a=ax[0]
 a.plot(rs,o[:,0],color=B_,lw=2.2,label='Taper contact');a.plot(rs,o[:,1],color=G_,lw=2.2,label='Face contact');a.set(xlabel='Spindle speed (rpm)',ylabel='Contact force (kN)',ylim=(0,45),xlim=(0,20000));a.xaxis.set_major_locator(plt.MultipleLocator(5000));a.set_title('The taper opens, the face takes over',loc='left',fontweight='bold',fontsize=13.5);a.legend(loc='upper right')
 a=ax[1];a.fill_between([0,20000],3000,33500,color=B_,alpha=.13,lw=0,label='Contact model, all assumptions');a.plot(rs,o[:,2],color=B_,lw=2.2,label='Contact model, nominal joint');a.axhspan(100,116,color=R_,alpha=.9,lw=0,label='Needed to lower the mode by 171 Hz');a.set_yscale('log');a.set(xlabel='Spindle speed (rpm)',ylabel='Radial joint stiffness (N/µm)',ylim=(40,3e6),xlim=(0,20000));a.xaxis.set_major_locator(plt.MultipleLocator(5000));a.set_title('The joint stays far too stiff',loc='left',fontweight='bold',fontsize=13.5);a.legend(loc='upper right',fontsize=11.5,ncol=1)
 fig.tight_layout(w_pad=3);save(fig,'sp-contact')
-# fits
-z=dict(np.load(DATA+'rivals.npz'));pb=parts(C['bearing_0_20'][1:],'bearing');pj=rivals.parts2(z['jointFE_3_3'][1:],'jointFE')
-fig,ax=plt.subplots(1,3,figsize=(12,4.1),sharey=True);w=np.arange(450,1501,3.)
-for a,k,i in zip(ax,('0','10000','16000'),range(3)):
-    a.plot(w,-meas(5,k,w).imag*1e8,color=Y_,lw=5,alpha=.45,label='Measured');a.plot(w,-tip(pb[i],art(pb[i]),float(k),w).imag*1e8,color=B_,lw=2,label='Bearings change with speed');a.plot(w,-tip(pj[i],art(pj[i]),float(k),w).imag*1e8,color=R_,lw=1.8,ls=(0,(4,2.5)),label='Joint changes, inside the contact-model range')
-    a.set_title(f'{int(k):,} rpm',loc='left',fontweight='bold',fontsize=13.5);a.set(xlabel='Frequency (Hz)',xlim=(450,1500))
-ax[0].set_ylabel('−Im H (10⁻⁸ m/N)');fig.legend(*ax[0].get_legend_handles_labels(),loc='upper center',ncol=3,bbox_to_anchor=(.5,1.07));fig.tight_layout();save(fig,'sp-fit')
 # bearing law
 M=dict(np.load(DATA+'more.npz'));g=np.array([np.exp([C[k][1:][len(LO)],C[k][1:][len(LO)+4]]) for k in C if k[0]=='b' and C[k][0]<262]+[np.exp([M[k][1:][len(LO)],M[k][1:][len(LO)+4]]) for k in M if M[k][0]<262]);print('front ratios',g.round(3).tolist())
 fig,ax=plt.subplots(figsize=(9.6,4.4));rr=np.r_[0,RP]

@@ -12,6 +12,10 @@ python rivals.py          # joint held inside the contact-model range; damping o
 python bound.py           # largest shift the joint can cause, and the joint stiffness the measured shift would need
 python blind_test.py      # fitted to 0 and 10,000 rpm only, 16,000 rpm predicted from bearing theory
 python stability.py cartR.npz ; python lobes.py          # cutting tests are never fitted
+python joint_speed.py     # shift caused by the calculated joint change: 11 sets of assumptions, 15 spindles
+python sensitivity.py     # parameter sensitivities, beam mesh convergence, strain energy, identifiability
+python attachments.py     # fit one tool at 10,000 rpm, predict the other
+python model_figures.py   # model section, response shapes, joint mesh, sensitivities, fits
 python design.py ; python experiment.py ; python figures.py
 ```
 
